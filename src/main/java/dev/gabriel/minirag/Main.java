@@ -26,19 +26,22 @@ import dev.gabriel.minirag.rag.RagService;
 import dev.gabriel.minirag.texto.CarregadorDeDocumentos;
 import dev.gabriel.minirag.texto.CarregadorDeDocumentos.Documento;
 import dev.gabriel.minirag.texto.TextChunker;
+import dev.gabriel.minirag.web.ServidorWeb;
 
 /** Ponto de entrada: indexa os documentos de uma pasta e abre um terminal de perguntas e respostas. */
 public final class Main {
 
     enum Modo { OFFLINE, OLLAMA }
 
-    record Config(Path docs, Modo modo, int topK, double scoreMinimo) {
+    record Config(Path docs, Modo modo, int topK, double scoreMinimo, boolean web, int porta) {
 
         static Config deArgs(String[] args) {
             Path docs = Path.of("docs");
             Modo modo = Modo.OFFLINE;
             int topK = 3;
             Double score = null;
+            boolean web = false;
+            int porta = 8080;
 
             for (int i = 0; i < args.length; i++) {
                 switch (args[i]) {
@@ -46,12 +49,14 @@ public final class Main {
                     case "--modo" -> modo = Modo.valueOf(valor(args, ++i, "--modo").toUpperCase(Locale.ROOT));
                     case "--top-k" -> topK = Integer.parseInt(valor(args, ++i, "--top-k"));
                     case "--min-score" -> score = Double.parseDouble(valor(args, ++i, "--min-score"));
+                    case "--web" -> web = true;
+                    case "--porta" -> porta = Integer.parseInt(valor(args, ++i, "--porta"));
                     default -> throw new IllegalArgumentException("Argumento desconhecido: " + args[i]);
                 }
             }
             // Embeddings por hash geram scores baixos; embeddings semânticos geram scores mais altos.
             double scorePadrao = modo == Modo.OFFLINE ? 0.20 : 0.40;
-            return new Config(docs, modo, topK, score != null ? score : scorePadrao);
+            return new Config(docs, modo, topK, score != null ? score : scorePadrao, web, porta);
         }
 
         private static String valor(String[] args, int indice, String opcao) {
@@ -70,7 +75,7 @@ public final class Main {
             config = Config.deArgs(args);
         } catch (IllegalArgumentException e) {
             System.out.println("Erro: " + e.getMessage());
-            System.out.println("Uso: --docs <pasta> [--modo offline|ollama] [--top-k N] [--min-score X]");
+            System.out.println("Uso: --docs <pasta> [--modo offline|ollama] [--top-k N] [--min-score X] [--web] [--porta N]");
             return;
         }
 
@@ -86,6 +91,11 @@ public final class Main {
             return;
         }
 
+        if (config.web()) {
+            new ServidorWeb(rag, config.porta()).iniciar();
+            System.out.println("Interface no ar: http://localhost:" + config.porta());
+            return;
+        }
         conversar(rag);
     }
 

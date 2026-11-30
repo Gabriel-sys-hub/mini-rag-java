@@ -131,6 +131,23 @@ Variáveis de ambiente opcionais: `OLLAMA_URL`, `OLLAMA_EMBED_MODEL` e `OLLAMA_C
 
 Abra a pasta do projeto, aguarde o Maven importar as dependências, abra `Main.java` e clique no ▶ ao lado do método `main`. Para passar opções, use **Run → Edit Configurations → Program arguments**.
 
+### Interface web
+
+Além do terminal, o projeto traz uma interface web servida pelo próprio Java (`com.sun.net.httpserver`, sem dependências extras):
+
+```bash
+mvn -q compile exec:java "-Dexec.args=--web"
+```
+
+Depois abra [http://localhost:8080](http://localhost:8080). Use `--porta 9000` para mudar a porta.
+
+A interface fica em `src/main/resources/web` e foi pensada como um pequeno design system em CSS puro:
+
+- **Tokens** de cor, tipografia, espaçamento e raio em variáveis CSS, com tema claro e escuro (respeita a preferência do sistema e guarda a escolha).
+- **Componentes** reutilizáveis: botão, campo, chip, cartão de fonte com medidor de similaridade, aviso de erro e *skeleton* de carregamento.
+- **Acessibilidade:** rótulos, foco visível, `aria-live` para a resposta, `prefers-reduced-motion` e conteúdo inserido com `textContent` (sem injeção de HTML).
+- **Responsivo:** o formulário empilha em telas pequenas.
+
 ## Estrutura do projeto
 
 ```text
@@ -142,7 +159,8 @@ src/main/java/dev/gabriel/minirag
 ├── armazenamento/       # ArmazemVetorial (similaridade de cosseno)
 ├── geracao/             # GeradorDeResposta, GeradorExtrativo
 ├── rag/                 # RagService (orquestra indexação e consulta)
-└── ollama/              # ClienteOllama, EmbeddingOllama, GeradorOllama
+├── ollama/              # ClienteOllama, EmbeddingOllama, GeradorOllama
+└── web/                 # ServidorWeb (HTTP embutido); interface em resources/web
 ```
 
 ## Conceitos de Java presentes no código

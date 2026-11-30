@@ -148,6 +148,22 @@ A interface fica em `src/main/resources/web` e foi pensada como um pequeno desig
 - **Acessibilidade:** rótulos, foco visível, `aria-live` para a resposta, `prefers-reduced-motion` e conteúdo inserido com `textContent` (sem injeção de HTML).
 - **Responsivo:** o formulário empilha em telas pequenas.
 
+### Exemplo de funcionamento
+
+Ao iniciar, o projeto indexa os arquivos `.md` e `.txt` da pasta `docs/`. Na interface, escreva uma pergunta ou escolha uma sugestão. O sistema busca os trechos mais relevantes e exibe uma resposta baseada neles, junto da fonte, do número do trecho e da similaridade encontrada.
+
+**Pergunta:** Quantos dias de férias eu tenho?
+
+![Interface respondendo sobre férias e mostrando os trechos usados](docs/images/pergunta-ferias.png)
+
+**Pergunta:** Qual o limite de alimentação em viagens?
+
+![Interface respondendo sobre o limite de alimentação em viagens](docs/images/pergunta-alimentacao.png)
+
+**Pergunta:** Como funciona o trabalho remoto?
+
+![Interface respondendo sobre trabalho remoto e mostrando a fonte](docs/images/pergunta-trabalho-remoto.png)
+
 ## Estrutura do projeto
 
 ```text
